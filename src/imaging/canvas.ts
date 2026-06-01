@@ -1,14 +1,11 @@
-import type cv from "@techstark/opencv-js";
+// Canvas helpers for cropping cells and moving pixels to/from 2D canvases.
 
-type CV = typeof cv;
-type Mat = InstanceType<CV["Mat"]>;
-
-/** Render an OpenCV Mat (RGBA) onto a new canvas. */
-export function matToCanvas(cvLib: CV, mat: Mat): HTMLCanvasElement {
+/** Put an ImageData onto a fresh canvas. */
+export function imageDataToCanvas(img: ImageData): HTMLCanvasElement {
   const canvas = document.createElement("canvas");
-  canvas.width = mat.cols;
-  canvas.height = mat.rows;
-  cvLib.imshow(canvas, mat);
+  canvas.width = img.width;
+  canvas.height = img.height;
+  canvas.getContext("2d")!.putImageData(img, 0, 0);
   return canvas;
 }
 

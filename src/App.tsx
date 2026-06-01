@@ -8,9 +8,9 @@ import { GridNotFoundError, type DetectionResult, type Stage } from "./imaging/t
 import { cellKey, type TextMap } from "./export";
 
 const STAGE_LABELS: Record<Stage, string> = {
-  "loading-opencv": "Loading vision engine…",
-  preprocess: "Cleaning up the image…",
-  "detect-grid": "Locating the grid…",
+  init: "Starting up…",
+  preprocess: "Cleaning up the image (GPU)…",
+  "detect-lines": "Detecting grid lines…",
   rectify: "Straightening the grid…",
   segment: "Finding cell boundaries…",
   crop: "Cropping squares…",

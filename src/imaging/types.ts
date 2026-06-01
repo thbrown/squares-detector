@@ -50,9 +50,9 @@ export interface DetectionResult {
 
 /** Pipeline stages, surfaced to the UI for progress reporting. */
 export type Stage =
-  | "loading-opencv"
+  | "init"
   | "preprocess"
-  | "detect-grid"
+  | "detect-lines"
   | "rectify"
   | "segment"
   | "crop"

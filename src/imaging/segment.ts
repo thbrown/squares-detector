@@ -1,9 +1,4 @@
-import type cv from "@techstark/opencv-js";
-import { extractLineMask } from "./detectGrid";
 import { dominantPeriod, findPeaks } from "./signal";
-
-type CV = typeof cv;
-type Mat = InstanceType<CV["Mat"]>;
 
 export interface Segmentation {
   /** Vertical divider x-positions (left border .. right border). */
@@ -12,68 +7,81 @@ export interface Segmentation {
   yLines: number[];
 }
 
-// cv.REDUCE_SUM is a runtime-only enum value (not in @techstark's type defs).
-const REDUCE_SUM = 0;
-
 // A Super-Bowl squares board is 10x10 content, optionally +1 header row/col, so
-// expect somewhere between this many cells per axis. The FFT searches this band
-// for the dominant periodicity.
+// expect somewhere between this many cells per axis. The FFT searches this band.
 const MIN_CELLS = 7;
 const MAX_CELLS = 16;
 
-/** Reduce a single-channel mask to a 1-D profile along the given axis. */
-function profile(cvLib: CV, mask: Mat, dim: 0 | 1, length: number): Float64Array {
-  // dim 0 -> sum over rows, one value per column; dim 1 -> per row.
-  const reduced = new cvLib.Mat();
-  cvLib.reduce(mask, reduced, dim, REDUCE_SUM, cvLib.CV_32F);
-  const src = reduced.data32F;
-  const out = new Float64Array(length);
-  for (let i = 0; i < length; i++) out[i] = src[i];
-  reduced.delete();
-  return out;
+/**
+ * Per-column longest vertical ink run. A vertical grid line spans (almost) the
+ * full height and yields a large value; digit/initial strokes are short, so this
+ * cheaply isolates line structure (a directional-morphology stand-in) and gives
+ * a profile with sharp peaks at the vertical dividers.
+ */
+function verticalRunProfile(bin: Uint8Array, width: number, height: number): Float64Array {
+  const prof = new Float64Array(width);
+  for (let x = 0; x < width; x++) {
+    let run = 0;
+    let best = 0;
+    for (let y = 0; y < height; y++) {
+      if (bin[y * width + x] >= 128) {
+        run++;
+        if (run > best) best = run;
+      } else {
+        run = 0;
+      }
+    }
+    prof[x] = best;
+  }
+  return prof;
+}
+
+/** Per-row longest horizontal ink run (peaks at horizontal dividers). */
+function horizontalRunProfile(bin: Uint8Array, width: number, height: number): Float64Array {
+  const prof = new Float64Array(height);
+  for (let y = 0; y < height; y++) {
+    const off = y * width;
+    let run = 0;
+    let best = 0;
+    for (let x = 0; x < width; x++) {
+      if (bin[off + x] >= 128) {
+        run++;
+        if (run > best) best = run;
+      } else {
+        run = 0;
+      }
+    }
+    prof[y] = best;
+  }
+  return prof;
 }
 
 /**
- * Determine divider positions along one axis from a line profile.
- *
- * FFT gives the cell COUNT (the dominant periodicity); peak detection gives the
- * exact interior line positions. When the two agree we use the measured peaks
- * (handles a header row/col of a different size); otherwise we fall back to an
- * evenly spaced lattice of the FFT-derived count.
+ * Divider positions along one axis. FFT gives the cell COUNT (dominant
+ * periodicity); peak detection gives exact interior positions. When they agree
+ * we use measured peaks (handles a header band of a different size); otherwise
+ * we fall back to an evenly spaced lattice of the FFT-derived count.
  */
-function dividers(profileData: Float64Array, length: number): number[] {
-  const { period, cycles } = dominantPeriod(profileData, MIN_CELLS, MAX_CELLS);
+function dividers(profile: Float64Array, length: number): number[] {
+  const { period, cycles } = dominantPeriod(profile, MIN_CELLS, MAX_CELLS);
   const cells = Math.max(1, Math.round(cycles));
-  const expectedInterior = cells - 1; // interior lines, excluding the two borders
+  const expectedInterior = cells - 1;
 
-  const peaks = findPeaks(profileData, period * 0.5, 0.3);
-  // Interior peaks only — the outer borders are implicit at 0 and `length`.
+  const peaks = findPeaks(profile, period * 0.5, 0.3);
   const interior = peaks.filter((p) => p > period * 0.4 && p < length - period * 0.4);
 
   if (interior.length > 0 && Math.abs(interior.length - expectedInterior) <= 1) {
     return [0, ...interior, length];
   }
-  // Evenly spaced fallback.
   return Array.from({ length: cells + 1 }, (_, i) => Math.round((i * length) / cells));
 }
 
 /**
- * Find the grid's cell boundaries on the rectified binary image using
- * morphology line masks + FFT-assisted profile analysis.
+ * Find the grid's cell boundaries on the rectified binary image (ink = 255).
  */
-export function segment(cvLib: CV, binary: Mat): Segmentation {
-  const { h, v } = extractLineMask(cvLib, binary, 20);
-
-  // Vertical lines -> sum over rows -> per-column profile -> x dividers.
-  const xProfile = profile(cvLib, v, 0, binary.cols);
-  // Horizontal lines -> sum over columns -> per-row profile -> y dividers.
-  const yProfile = profile(cvLib, h, 1, binary.rows);
-
-  h.delete();
-  v.delete();
-
+export function segment(binary: Uint8Array, width: number, height: number): Segmentation {
   return {
-    xLines: dividers(xProfile, binary.cols),
-    yLines: dividers(yProfile, binary.rows),
+    xLines: dividers(verticalRunProfile(binary, width, height), width),
+    yLines: dividers(horizontalRunProfile(binary, width, height), height),
   };
 }
