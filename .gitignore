@@ -1,0 +1,11 @@
+node_modules
+dist
+dist-ssr
+*.local
+.DS_Store
+*.log
+logs
+.vite
+
+# Note: /docs is intentionally NOT ignored — GitHub Pages serves the built
+# app from /docs on the main branch.

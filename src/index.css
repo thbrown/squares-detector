@@ -1,0 +1,159 @@
+:root {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: #1a1a1a;
+  background: #f6f7f9;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+.app {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 4rem;
+}
+
+header h1 {
+  margin: 0 0 0.25rem;
+  font-size: 1.6rem;
+}
+
+header p {
+  margin: 0 0 1rem;
+  color: #555;
+  max-width: 60ch;
+}
+
+.uploader {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+
+button {
+  font: inherit;
+  padding: 0.6rem 1.1rem;
+  border: 1px solid #c4c8cf;
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  background: #eef1f6;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.75rem 0;
+  color: #333;
+}
+
+.spinner {
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 3px solid #c4c8cf;
+  border-top-color: #2f6fed;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.error {
+  background: #fde8e8;
+  border: 1px solid #f5b5b5;
+  color: #9b1c1c;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  margin: 0.5rem 0;
+}
+
+.summary {
+  margin: 1rem 0 0.5rem;
+  font-weight: 600;
+}
+
+.source {
+  margin: 0.75rem 0;
+}
+
+.source img {
+  display: block;
+  max-width: 100%;
+  max-height: 320px;
+  margin-top: 0.5rem;
+  border-radius: 6px;
+}
+
+.export-bar {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+
+.results-grid {
+  border-collapse: collapse;
+  width: 100%;
+  table-layout: fixed;
+}
+
+.results-grid .cell {
+  border: 1px solid #d6d9de;
+  padding: 2px;
+  text-align: center;
+  vertical-align: top;
+  background: #fff;
+}
+
+.results-grid .cell.header {
+  background: #eef1f6;
+}
+
+.results-grid img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+  background: #fafafa;
+}
+
+.results-grid .digit {
+  display: block;
+  font-weight: 700;
+  font-size: 1.1rem;
+  padding: 2px 0;
+}
+
+.results-grid input {
+  width: 100%;
+  border: none;
+  border-top: 1px solid #eee;
+  text-align: center;
+  font: inherit;
+  font-size: 0.8rem;
+  padding: 2px 0;
+}
+
+.results-grid input:focus {
+  outline: 2px solid #2f6fed;
+}
